@@ -39,6 +39,8 @@ public class SecurityConfig {
     private String allowedOrigins;
 
     private static final String[] PUBLIC_URLS = {
+            "/",
+            "/error",
             "/api/auth/**",
             "/api-docs/**",
             "/swagger-ui/**",
