@@ -14,13 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -107,11 +105,8 @@ public class AuthService {
     }
 
     private AuthResponse buildAuthResponse(User user) {
-        var authToken = new UsernamePasswordAuthenticationToken(
-                user.getEmail(), null,
-                List.of(new SimpleGrantedAuthority(user.getRole().name())));
-
-        String accessToken = tokenProvider.generateToken(authToken);
+        String accessToken = tokenProvider.generateTokenFromUsername(
+                user.getEmail(), user.getRole().name());
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
 
         return AuthResponse.builder()
