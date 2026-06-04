@@ -33,7 +33,7 @@ public class SwaggerConfig {
                                 - JWT Authentication with refresh tokens
                                 - Customer lifecycle management
                                 - Loyalty points & tier system
-                                - AI-generated campaigns via Ollama
+                                - AI-generated campaigns via Groq
                                 - Real-time analytics
                                 - Coupon & promotion engine
                                 """)

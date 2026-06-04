@@ -1,6 +1,6 @@
 # AI-Powered Customer Loyalty & Marketing Automation Platform
 
-> A production-grade SaaS platform for customer loyalty management, AI-driven campaign automation, and real-time analytics — built with Java 21, Spring Boot 3.3, React 18, and locally-hosted AI via Ollama.
+> A production-grade SaaS platform for customer loyalty management, AI-driven campaign automation, and real-time analytics — built with Java 21, Spring Boot 3.3, React 18, and cloud AI via Groq.
 
 [![Java](https://img.shields.io/badge/Java-21-orange)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.0-brightgreen)](https://spring.io/projects/spring-boot)
@@ -52,7 +52,7 @@
 **Backend Package Structure:**
 ```
 com.loyaltyplatform/
-├── config/          # Security, Swagger, Metrics, Ollama config
+├── config/          # Security, Swagger, Metrics, AI config
 ├── controller/      # REST controllers (9)
 ├── dto/             # Request & Response DTOs
 ├── entity/          # JPA entities (10)
@@ -158,7 +158,7 @@ POST   /api/campaigns/:id/cancel   – Cancel campaign
 
 ### AI Campaign Generation
 ```
-POST /api/ai/campaigns/generate  – Generate campaign content with Ollama
+POST /api/ai/campaigns/generate  – Generate campaign content with Groq
 ```
 
 Request body:
@@ -229,7 +229,7 @@ Tests use H2 in-memory database (profile: `test`). Covers:
 1. **Database**: Create a free PostgreSQL on [Neon](https://neon.tech) — copy the connection string
 2. **Backend**: Deploy to [Render](https://render.com) as a Docker service, set environment variables
 3. **Frontend**: Deploy to [Vercel](https://vercel.com) — set `VITE_API_BASE_URL` to backend URL
-4. **Ollama**: Deploy to a VM (e.g., Render's $25/mo instance) or use any LLM API and adapt `AICampaignService.java`
+4. **Groq**: Use the free Groq API key with `AI_API_KEY` or adapt `AICampaignService.java` for another provider.
 
 ### CI/CD
 GitHub Actions workflow at `.github/workflows/ci-cd.yml`:

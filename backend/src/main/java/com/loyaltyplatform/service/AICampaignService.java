@@ -21,7 +21,7 @@ import java.util.Map;
 @Slf4j
 public class AICampaignService {
 
-    private final WebClient ollamaWebClient;
+    private final WebClient aiWebClient;
     private final ObjectMapper objectMapper;
 
     @Value("${ai.model:llama-3.3-70b-versatile}")
@@ -30,9 +30,9 @@ public class AICampaignService {
     @Value("${ai.timeout:30}")
     private int timeoutSeconds;
 
-    public AICampaignService(@Qualifier("ollamaWebClient") WebClient ollamaWebClient,
+    public AICampaignService(@Qualifier("aiWebClient") WebClient aiWebClient,
                               ObjectMapper objectMapper) {
-        this.ollamaWebClient = ollamaWebClient;
+        this.aiWebClient = aiWebClient;
         this.objectMapper = objectMapper;
     }
 
@@ -47,7 +47,7 @@ public class AICampaignService {
                     "max_tokens", 600
             );
 
-            String responseBody = ollamaWebClient.post()
+            String responseBody = aiWebClient.post()
                     .uri("/chat/completions")
                     .bodyValue(requestBody)
                     .retrieve()

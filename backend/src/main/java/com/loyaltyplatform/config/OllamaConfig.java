@@ -17,8 +17,8 @@ public class OllamaConfig {
     @Value("${ai.api-key:}")
     private String apiKey;
 
-    @Bean(name = "ollamaWebClient")
-    public WebClient ollamaWebClient() {
+    @Bean(name = "aiWebClient")
+    public WebClient aiWebClient() {
         WebClient.Builder builder = WebClient.builder()
                 .baseUrl(aiBaseUrl)
                 .defaultHeader("Content-Type", "application/json")

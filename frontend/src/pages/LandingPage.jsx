@@ -6,7 +6,7 @@ import {
 
 const features = [
   { icon: Users, title: 'Customer Management', desc: 'Manage 10K+ customers with smart segmentation and loyalty tiers.', color: 'text-blue-600 bg-blue-50' },
-  { icon: Sparkles, title: 'AI Campaign Generator', desc: 'Generate email, SMS, WhatsApp campaigns using local Ollama AI.', color: 'text-indigo-600 bg-indigo-50' },
+  { icon: Sparkles, title: 'AI Campaign Generator', desc: 'Generate email, SMS, WhatsApp campaigns using Groq API-powered AI.', color: 'text-indigo-600 bg-indigo-50' },
   { icon: Megaphone, title: 'Campaign Automation', desc: 'Schedule, publish and track marketing campaigns with analytics.', color: 'text-purple-600 bg-purple-50' },
   { icon: BarChart3, title: 'Real-time Analytics', desc: 'Monitor revenue, conversions, and customer growth in real-time.', color: 'text-green-600 bg-green-50' },
   { icon: Shield, title: 'Loyalty Engine', desc: 'Silver, Gold, Platinum tiers with points earn and redemption.', color: 'text-amber-600 bg-amber-50' },
@@ -44,7 +44,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-full text-sm font-medium mb-8 border border-indigo-100">
             <Sparkles className="w-4 h-4" />
-            AI-Powered • Powered by Ollama + Gemma 3
+            AI-Powered • Powered by Groq + Llama 3.3
           </div>
           <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-6">
             Turn Customers into{' '}

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/ai/campaigns")
 @RequiredArgsConstructor
-@Tag(name = "AI Campaign Generator", description = "Generate marketing campaigns using local AI (Ollama)")
+@Tag(name = "AI Campaign Generator", description = "Generate marketing campaigns using the Groq AI API")
 @SecurityRequirement(name = "Bearer Authentication")
 public class AICampaignController {
 
@@ -24,7 +24,7 @@ public class AICampaignController {
 
     @PostMapping("/generate")
     @Operation(summary = "Generate an AI-powered marketing campaign",
-               description = "Uses Ollama with Gemma3/Qwen3 to generate campaign content")
+               description = "Uses the Groq API with Llama 3.3 to generate campaign content")
     @PreAuthorize("hasAnyRole('ADMIN', 'MARKETING_MANAGER')")
     public ResponseEntity<ApiResponse<AICampaignResponse>> generateCampaign(
             @Valid @RequestBody AICampaignRequest request) {
