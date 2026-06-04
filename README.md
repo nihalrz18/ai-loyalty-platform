@@ -199,6 +199,7 @@ GET /api/audit-logs   – Paginated logs with filters (action, entityType, dateF
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL | `jdbc:postgresql://postgres:5432/loyalty_db` |
+| `DATABASE_URL` | PostgreSQL URL from Neon/Render (plain `postgresql://...`) | `postgresql://user:pass@host:port/dbname?sslmode=require` |
 | `SPRING_DATASOURCE_USERNAME` | DB username | `loyalty_user` |
 | `SPRING_DATASOURCE_PASSWORD` | DB password | *(set in compose)* |
 | `JWT_SECRET` | 256-bit base64 JWT secret | *(generate with `openssl rand -base64 32`)* |

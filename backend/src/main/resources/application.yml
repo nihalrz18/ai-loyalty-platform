@@ -3,7 +3,7 @@ spring:
     name: loyalty-platform
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/loyaltydb}
+    url: ${SPRING_DATASOURCE_URL:${DATABASE_URL:jdbc:postgresql://localhost:5432/loyaltydb}}
     username: ${SPRING_DATASOURCE_USERNAME:loyalty_user}
     password: ${SPRING_DATASOURCE_PASSWORD:loyalty_secret_2024}
     driver-class-name: org.postgresql.Driver
