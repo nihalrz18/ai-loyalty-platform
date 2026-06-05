@@ -13,6 +13,7 @@ import io.micrometer.core.instrument.Counter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -121,8 +122,32 @@ public class CustomerService {
                 Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        return customerRepository.searchCustomers(search, city, tier, fromDate, toDate, pageable)
-                .map(this::mapToResponse);
+        Specification<Customer> spec = (root, query, cb) -> cb.isTrue(root.get("active"));
+
+        if (search != null && !search.isBlank()) {
+            String like = "%" + search.toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.or(
+                    cb.like(cb.lower(root.get("name")), like),
+                    cb.like(cb.lower(root.get("email")), like),
+                    cb.like(cb.lower(root.get("city")), like)
+            ));
+        }
+        if (city != null && !city.isBlank()) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("city"), city));
+        }
+        if (tier != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("loyaltyTier"), tier));
+        }
+        if (fromDate != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.greaterThanOrEqualTo(root.get("lastPurchaseDate"), fromDate));
+        }
+        if (toDate != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.lessThanOrEqualTo(root.get("lastPurchaseDate"), toDate));
+        }
+
+        return customerRepository.findAll(spec, pageable).map(this::mapToResponse);
     }
 
     @Transactional(readOnly = true)
