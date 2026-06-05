@@ -114,20 +114,20 @@ export default function CouponsPage() {
 
             return (
               <div key={c.id} className={`bg-white rounded-xl border shadow-sm overflow-hidden ${
-                expired || !c.isActive ? 'border-gray-200 opacity-60' : 'border-gray-200 hover:shadow-md'
+                  expired || !c.active ? 'border-gray-200 opacity-60' : 'border-gray-200 hover:shadow-md'
               } transition-all duration-200`}>
                 {/* Code Banner */}
                 <div className={`px-5 py-3 flex items-center justify-between ${
-                  expired || !c.isActive ? 'bg-gray-100' : 'bg-gradient-to-r from-primary-600 to-indigo-600'
+                  expired || !c.active ? 'bg-gray-100' : 'bg-gradient-to-r from-primary-600 to-indigo-600'
                 }`}>
                   <code className={`text-lg font-bold tracking-widest ${
-                    expired || !c.isActive ? 'text-gray-500' : 'text-white'
+                    expired || !c.active ? 'text-gray-500' : 'text-white'
                   }`}>{c.code}</code>
                   {expired ? (
                     <XCircle className="w-5 h-5 text-gray-400" />
                   ) : exhausted ? (
                     <BadgeCheck className="w-5 h-5 text-white opacity-70" />
-                  ) : c.isActive ? (
+                  ) : c.active ? (
                     <BadgeCheck className="w-5 h-5 text-white" />
                   ) : (
                     <XCircle className="w-5 h-5 text-gray-400" />
@@ -164,7 +164,7 @@ export default function CouponsPage() {
                     </div>
                   </div>
 
-                  {c.isActive && !expired && (
+                  {c.active && !expired && (
                     <button
                       onClick={() => handleDeactivate(c.id)}
                       className="w-full py-1.5 text-xs text-red-600 bg-red-50 hover:bg-red-100 rounded-lg font-medium transition-colors"

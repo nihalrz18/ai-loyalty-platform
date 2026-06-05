@@ -1,21 +1,26 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Plus, Search, Filter, Users, Trash2, Edit, Eye, Download } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Plus, Search, Filter, Users, Trash2, Eye, Loader2 } from 'lucide-react'
 import customerService from '../services/customerService'
 import Badge from '../components/UI/Badge'
 import Pagination from '../components/UI/Pagination'
 import LoadingSpinner from '../components/UI/LoadingSpinner'
+import Modal from '../components/UI/Modal'
 import toast from 'react-hot-toast'
 
 const TIERS = ['', 'SILVER', 'GOLD', 'PLATINUM']
 
+const EMPTY_FORM = { name: '', email: '', phone: '', city: '', lifetimeValue: '', lastPurchaseDate: '', notes: '' }
+
 export default function CustomersPage() {
-  const navigate = useNavigate()
   const [customers, setCustomers] = useState([])
   const [loading, setLoading] = useState(true)
   const [pagination, setPagination] = useState({ page: 0, size: 20, totalPages: 0, totalElements: 0 })
   const [filters, setFilters] = useState({ search: '', city: '', tier: '' })
   const [showFilters, setShowFilters] = useState(false)
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [addForm, setAddForm] = useState(EMPTY_FORM)
+  const [addSubmitting, setAddSubmitting] = useState(false)
 
   const fetchCustomers = useCallback(async (page = 0) => {
     setLoading(true)
@@ -57,6 +62,34 @@ export default function CustomersPage() {
     }
   }
 
+  const handleCreate = async (e) => {
+    e.preventDefault()
+    if (!addForm.name.trim() || !addForm.email.trim()) {
+      toast.error('Name and email are required')
+      return
+    }
+    setAddSubmitting(true)
+    try {
+      await customerService.create({
+        name: addForm.name.trim(),
+        email: addForm.email.trim(),
+        phone: addForm.phone || null,
+        city: addForm.city || null,
+        lifetimeValue: addForm.lifetimeValue ? parseFloat(addForm.lifetimeValue) : null,
+        lastPurchaseDate: addForm.lastPurchaseDate || null,
+        notes: addForm.notes || null,
+      })
+      toast.success('Customer created!')
+      setShowAddModal(false)
+      setAddForm(EMPTY_FORM)
+      fetchCustomers(0)
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to create customer')
+    } finally {
+      setAddSubmitting(false)
+    }
+  }
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
@@ -67,11 +100,10 @@ export default function CustomersPage() {
             {pagination.totalElements.toLocaleString()} total customers
           </p>
         </div>
-        <Link to="/customers" onClick={() => navigate('/customers', { state: { openAdd: true } })}
-          className="btn-primary">
+        <button onClick={() => setShowAddModal(true)} className="btn-primary">
           <Plus className="w-4 h-4" />
           Add Customer
-        </Link>
+        </button>
       </div>
 
       {/* Search & Filters */}
@@ -212,6 +244,72 @@ export default function CustomersPage() {
           </div>
         )}
       </div>
+      <Modal
+        isOpen={showAddModal}
+        onClose={() => { setShowAddModal(false); setAddForm(EMPTY_FORM) }}
+        title="Add New Customer"
+        size="lg"
+        footer={
+          <>
+            <button onClick={() => { setShowAddModal(false); setAddForm(EMPTY_FORM) }} className="btn-secondary">Cancel</button>
+            <button onClick={handleCreate} disabled={addSubmitting} className="btn-primary">
+              {addSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+              Create Customer
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Name *</label>
+              <input type="text" value={addForm.name}
+                onChange={e => setAddForm(p => ({ ...p, name: e.target.value }))}
+                className="input-field" placeholder="e.g. John Doe" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email *</label>
+              <input type="email" value={addForm.email}
+                onChange={e => setAddForm(p => ({ ...p, email: e.target.value }))}
+                className="input-field" placeholder="john@example.com" />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Phone</label>
+              <input type="text" value={addForm.phone}
+                onChange={e => setAddForm(p => ({ ...p, phone: e.target.value }))}
+                className="input-field" placeholder="+923001234567" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">City</label>
+              <input type="text" value={addForm.city}
+                onChange={e => setAddForm(p => ({ ...p, city: e.target.value }))}
+                className="input-field" placeholder="e.g. Karachi" />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Lifetime Value ($)</label>
+              <input type="number" min="0" step="0.01" value={addForm.lifetimeValue}
+                onChange={e => setAddForm(p => ({ ...p, lifetimeValue: e.target.value }))}
+                className="input-field" placeholder="0.00" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Last Purchase Date</label>
+              <input type="date" value={addForm.lastPurchaseDate}
+                onChange={e => setAddForm(p => ({ ...p, lastPurchaseDate: e.target.value }))}
+                className="input-field" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Notes</label>
+            <textarea value={addForm.notes}
+              onChange={e => setAddForm(p => ({ ...p, notes: e.target.value }))}
+              className="input-field" rows={2} placeholder="Optional notes about this customer" />
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

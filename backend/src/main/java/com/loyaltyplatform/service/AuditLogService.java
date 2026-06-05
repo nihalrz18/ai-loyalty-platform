@@ -9,6 +9,7 @@ import com.loyaltyplatform.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -86,8 +87,22 @@ public class AuditLogService {
                                                 LocalDateTime fromDate, LocalDateTime toDate,
                                                 int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        return auditLogRepository.searchAuditLogs(userId, action, fromDate, toDate, pageable)
-                .map(this::mapToResponse);
+
+        Specification<AuditLog> spec = Specification.where(null);
+        if (userId != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("user").get("id"), userId));
+        }
+        if (action != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("action"), action));
+        }
+        if (fromDate != null) {
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("createdAt"), fromDate));
+        }
+        if (toDate != null) {
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("createdAt"), toDate));
+        }
+
+        return auditLogRepository.findAll(spec, pageable).map(this::mapToResponse);
     }
 
     private AuditLogResponse mapToResponse(AuditLog log) {
