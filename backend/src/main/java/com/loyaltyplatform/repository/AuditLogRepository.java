@@ -18,12 +18,16 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     Page<AuditLog> findByAction(AuditAction action, Pageable pageable);
 
-    @Query("SELECT al FROM AuditLog al WHERE " +
-           "(:userId IS NULL OR al.user.id = :userId) AND " +
-           "(:action IS NULL OR al.action = :action) AND " +
-           "(:fromDate IS NULL OR al.createdAt >= :fromDate) AND " +
-           "(:toDate IS NULL OR al.createdAt <= :toDate) " +
-           "ORDER BY al.createdAt DESC")
+    @Query(value = "SELECT al FROM AuditLog al WHERE " +
+                   "(:userId IS NULL OR al.user.id = :userId) AND " +
+                   "(:action IS NULL OR al.action = :action) AND " +
+                   "(:fromDate IS NULL OR al.createdAt >= :fromDate) AND " +
+                   "(:toDate IS NULL OR al.createdAt <= :toDate)",
+           countQuery = "SELECT count(al) FROM AuditLog al WHERE " +
+                        "(:userId IS NULL OR al.user.id = :userId) AND " +
+                        "(:action IS NULL OR al.action = :action) AND " +
+                        "(:fromDate IS NULL OR al.createdAt >= :fromDate) AND " +
+                        "(:toDate IS NULL OR al.createdAt <= :toDate)")
     Page<AuditLog> searchAuditLogs(
             @Param("userId") Long userId,
             @Param("action") AuditAction action,

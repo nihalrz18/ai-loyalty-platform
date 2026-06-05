@@ -29,15 +29,24 @@ public interface CustomerRepository extends JpaRepository<Customer, Long>,
 
     Page<Customer> findByLoyaltyTier(LoyaltyTier tier, Pageable pageable);
 
-    @Query("SELECT c FROM Customer c WHERE " +
-           "(:search IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
-           "OR LOWER(c.email) LIKE LOWER(CONCAT('%', :search, '%')) " +
-           "OR LOWER(c.city) LIKE LOWER(CONCAT('%', :search, '%'))) " +
-           "AND (:city IS NULL OR c.city = :city) " +
-           "AND (:tier IS NULL OR c.loyaltyTier = :tier) " +
-           "AND (:fromDate IS NULL OR c.lastPurchaseDate >= :fromDate) " +
-           "AND (:toDate IS NULL OR c.lastPurchaseDate <= :toDate) " +
-           "AND c.active = true")
+    @Query(value = "SELECT c FROM Customer c WHERE " +
+                   "(:search IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+                   "OR LOWER(c.email) LIKE LOWER(CONCAT('%', :search, '%')) " +
+                   "OR LOWER(c.city) LIKE LOWER(CONCAT('%', :search, '%'))) " +
+                   "AND (:city IS NULL OR c.city = :city) " +
+                   "AND (:tier IS NULL OR c.loyaltyTier = :tier) " +
+                   "AND (:fromDate IS NULL OR c.lastPurchaseDate >= :fromDate) " +
+                   "AND (:toDate IS NULL OR c.lastPurchaseDate <= :toDate) " +
+                   "AND c.active = true",
+           countQuery = "SELECT count(c) FROM Customer c WHERE " +
+                        "(:search IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+                        "OR LOWER(c.email) LIKE LOWER(CONCAT('%', :search, '%')) " +
+                        "OR LOWER(c.city) LIKE LOWER(CONCAT('%', :search, '%'))) " +
+                        "AND (:city IS NULL OR c.city = :city) " +
+                        "AND (:tier IS NULL OR c.loyaltyTier = :tier) " +
+                        "AND (:fromDate IS NULL OR c.lastPurchaseDate >= :fromDate) " +
+                        "AND (:toDate IS NULL OR c.lastPurchaseDate <= :toDate) " +
+                        "AND c.active = true")
     Page<Customer> searchCustomers(
             @Param("search") String search,
             @Param("city") String city,
