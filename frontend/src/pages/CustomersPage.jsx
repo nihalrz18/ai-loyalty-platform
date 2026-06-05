@@ -21,6 +21,7 @@ export default function CustomersPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [addForm, setAddForm] = useState(EMPTY_FORM)
   const [addSubmitting, setAddSubmitting] = useState(false)
+  const [formError, setFormError] = useState(null)
 
   const fetchCustomers = useCallback(async (page = 0) => {
     setLoading(true)
@@ -64,8 +65,9 @@ export default function CustomersPage() {
 
   const handleCreate = async (e) => {
     e.preventDefault()
+    setFormError(null)
     if (!addForm.name.trim() || !addForm.email.trim()) {
-      toast.error('Name and email are required')
+      setFormError('Name and email are required')
       return
     }
     setAddSubmitting(true)
@@ -82,9 +84,11 @@ export default function CustomersPage() {
       toast.success('Customer created!')
       setShowAddModal(false)
       setAddForm(EMPTY_FORM)
+      setFormError(null)
       fetchCustomers(0)
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to create customer')
+      const msg = err?.response?.data?.message || err?.message || 'Failed to create customer. Check all fields and try again.'
+      setFormError(msg)
     } finally {
       setAddSubmitting(false)
     }
@@ -246,12 +250,12 @@ export default function CustomersPage() {
       </div>
       <Modal
         isOpen={showAddModal}
-        onClose={() => { setShowAddModal(false); setAddForm(EMPTY_FORM) }}
+        onClose={() => { setShowAddModal(false); setAddForm(EMPTY_FORM); setFormError(null) }}
         title="Add New Customer"
         size="lg"
         footer={
           <>
-            <button onClick={() => { setShowAddModal(false); setAddForm(EMPTY_FORM) }} className="btn-secondary">Cancel</button>
+            <button onClick={() => { setShowAddModal(false); setAddForm(EMPTY_FORM); setFormError(null) }} className="btn-secondary">Cancel</button>
             <button onClick={handleCreate} disabled={addSubmitting} className="btn-primary">
               {addSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Create Customer
@@ -260,6 +264,11 @@ export default function CustomersPage() {
         }
       >
         <form onSubmit={handleCreate} className="space-y-4">
+          {formError && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+              {formError}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">Name *</label>

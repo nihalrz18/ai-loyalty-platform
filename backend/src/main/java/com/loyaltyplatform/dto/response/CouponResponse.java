@@ -22,7 +22,7 @@ public class CouponResponse {
     private BigDecimal minimumOrderAmount;
     private BigDecimal maximumDiscountAmount;
     private LocalDateTime expiryDate;
-    private boolean isActive;
+    private boolean active;
     private Integer usageLimit;
     private Integer usageCount;
     private Integer remainingUses;

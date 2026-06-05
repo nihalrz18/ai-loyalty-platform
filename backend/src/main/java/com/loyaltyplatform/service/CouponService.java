@@ -185,7 +185,7 @@ public class CouponService {
                 .minimumOrderAmount(coupon.getMinimumOrderAmount())
                 .maximumDiscountAmount(coupon.getMaximumDiscountAmount())
                 .expiryDate(coupon.getExpiryDate())
-                .isActive(coupon.isActive())
+                .active(coupon.isActive())
                 .usageLimit(coupon.getUsageLimit())
                 .usageCount(coupon.getUsageCount())
                 .remainingUses(coupon.getUsageLimit() - coupon.getUsageCount())
